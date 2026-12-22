@@ -48,4 +48,3 @@ groups:
             (funds are on-chain and recorded), but every affected payment will
             need its receipt backfilled once the root cause is fixed.
           runbook_url: "https://github.com/onlyonee1/PaymentFlow/blob/main/docs/observability.md#receiptgenerationsystemicfailure"
-          runbook_url: "https://github.com/onlyonee1/PaymentFlow/blob/main/docs/observability.md#receiptgenerationsystemicfailure"
