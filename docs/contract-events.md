@@ -93,7 +93,7 @@ Emitted when a new escrow is created and funds are locked.
 | `studentId` | `Symbol` | ✓ | Student identifier for reconciliation |
 | `schoolAccount` | `Address` | ✓ | School's Stellar account address |
 | `depositorAccount` | `Address` | ✓ | Parent/payer's Stellar account address |
-| `amount` | `i128` | ✓ | Escrowed amount in stroops (1 XLM = 10,000,000) |
+| `amount` | `i128` | ✓ | Escrowed amount in stroops (units defined in [`amount-precision.md`](./amount-precision.md)) |
 | `asset` | `Symbol` | ✓ | Asset code: `"XLM"` or `"USDC"` |
 | `feeCategory` | `Symbol` | ✓ | Fee category key (e.g. `"TUITION_2026"`) |
 | `expectedFeeAmount` | `i128` | ✓ | Expected fee in stroops |
@@ -394,17 +394,12 @@ Horizon event filter parameters:
 
 ## Amount encoding
 
-All amounts are `i128` values representing **stroops** (the smallest Stellar
-unit: 1 XLM = 10,000,000 stroops). Divide by `10_000_000` to obtain the
-human-readable decimal value.
-
-```
-stroopsToDecimal(amount) = amount / 10_000_000
-decimalToStroops(decimal) = decimal * 10_000_000
-```
-
-The backend stores decimal values in MongoDB. The parser converts stroops to
-decimal on ingestion.
+All amounts are `i128` values representing integer stroops. The unit
+definitions, the stroop↔decimal conversion rules and the serialization format
+(`amountStroops` as an integer string) are defined authoritatively in
+[`amount-precision.md`](./amount-precision.md). The backend stores the
+canonical decimal and integer-stroop forms described there; the parser converts
+stroops to those canonical forms on ingestion.
 
 ---
 

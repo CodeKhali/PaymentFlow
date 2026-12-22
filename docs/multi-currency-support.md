@@ -21,10 +21,13 @@ the live exchange-rate integration.
   and invalidated independently.
 
 ### Decimal Precision
-- All internal amounts use **stroops** (1 XLM = 10,000,000 stroops).
-- Fiat conversion uses `decimal.js` to avoid IEEE 754 drift.
-- Each currency applies its own decimal-place rule (e.g. JPY → 0 dp, KWD → 3 dp,
-  USD/EUR/NGN → 2 dp). Rules are exported in `CURRENCY_DECIMALS`.
+
+Amount precision, storage units, serialization and rounding rules are defined
+in one authoritative place — see
+[`amount-precision.md`](./amount-precision.md). In summary for this service:
+asset-side amounts are handled in stroops with `decimal.js` for fiat
+conversion, and fiat display rounding follows the per-currency decimal rules
+exported in `CURRENCY_DECIMALS`.
 
 ### Payment Intent Rate Lock
 - On payment intent creation the current rate is captured via `captureFiatSnapshot`.
@@ -83,3 +86,4 @@ const check = svc.checkCoinGeckoResponseShape(responseBody, 'usd');
 | `tests/coinGeckoContract.test.js` | API shape contract + canary |
 | `tests/multi-asset-support.test.js` | XLM / USDC asset detection and conversion |
 | `tests/decimalPrecisionAPI.test.js` | Decimal utility: stroops, rounding, Joi integration |
+| `tests/stellarAmountStroops.test.js` | Exact stroop conversion and int64 round-trip (see [`amount-precision.md`](./amount-precision.md)) |

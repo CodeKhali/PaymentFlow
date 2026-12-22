@@ -290,10 +290,10 @@ from the Stellar ledger:
 | `ledger` | `Number` | `tx.ledger_attr` | Ledger sequence number when tx was included |
 | `senderAddress` | `String` | `tx.source_account` | Stellar account that sent the payment |
 | `memo` | `String` | `tx.memo` (trimmed) | Payment memo — matches student ID |
-| `amount` | `Number` | `payOp.amount` | Amount received (7 decimal precision) |
+| `amount` | `Number` | `payOp.amount` | Amount received — canonical decimal form derived from stroops (see [`amount-precision.md`](./amount-precision.md)) |
 | `assetCode` | `String` | `payOp.asset_code` or `'XLM'` | `XLM` or `USDC` |
 | `assetType` | `String` | `payOp.asset_type` | `native` or `credit_alphanum4` |
-| `networkFee` | `Number` | `tx.fee_charged / 1e7` | Stellar network fee in XLM (stroops ÷ 10,000,000) |
+| `networkFee` | `Number` | `tx.fee_charged` | Stellar network fee in XLM, converted from stroops per [`amount-precision.md`](./amount-precision.md) |
 | `confirmedAt` | `Date` | `tx.created_at` | Timestamp from the Stellar ledger |
 | `confirmationState` | `String` | computed | Fine-grained finality state (see below) |
 | `confirmationStatus` | `String` | computed | Legacy 3-value field (`pending_confirmation`, `confirmed`, `failed`) |

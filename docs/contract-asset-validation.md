@@ -21,33 +21,37 @@ To prevent state corruption, all money-moving operations must execute strict ass
 - **Identifier**: `XLM:native` (or `native`, `XLM`)
 - **Type**: `native`
 - **Issuer**: Must be `null` / empty. Any transaction specifying an issuer for native XLM is strictly rejected with `ISSUER_NOT_ALLOWED`.
-- **Decimals**: 7 (1 XLM = 10,000,000 stroops).
+- **Decimals**: 7 — precision rules are defined in [`amount-precision.md`](./amount-precision.md).
 
 ### 2.2 Credit Assets (USDC)
 - **Identifier**: `USDC:<canonical_issuer>`
 - **Type**: `credit_alphanum4`
 - **Issuer**: Must be explicitly present and match the canonical issuer configured for the network (e.g. Circle testnet or mainnet issuer).
 - **Security Rule**: Any non-matching issuer is rejected with `INVALID_ISSUER` before processing.
-- **Decimals**: 7 (1 USDC = 10,000,000 stroops).
+- **Decimals**: 7 — precision rules are defined in [`amount-precision.md`](./amount-precision.md).
 
 ---
 
 ## 3. Decimal Conversion & Amount Boundaries
 
-Stellar and Soroban contracts operate with exact integer stroop amounts (7 decimal places).
+Storage units, serialization, rounding and display rules for amounts — including
+the stroop boundaries and the per-layer rejection codes — are defined
+authoritatively in [`amount-precision.md`](./amount-precision.md). This section
+keeps only the contract-layer rejection codes so the gatekeeper's behaviour
+stays visible next to the asset rules:
 
-| Boundary | Value in Stroops | Value in Decimal Units | Rule |
-|---|---|---|---|
-| **Minimum (Dust/Underflow)** | `1` stroop | `0.0000001` | Non-zero amounts below 1 stroop reject with `AMOUNT_UNDERFLOW`. Zero rejects with `AMOUNT_ZERO`. |
-| **Negative Amounts** | `< 0` | `< 0.0000000` | Rejects with `AMOUNT_NEGATIVE`. |
-| **Standard Maximum (Int64)** | `9,223,372,036,854,775,807` | `922,337,203,685.4775807` | Amounts exceeding int64 bound reject with `AMOUNT_OVERFLOW`. |
-| **Contract Bound (Int128)** | `170,141,183,460,469,231,731,687,303,715,884,105,727` | N/A | Absolute upper ceiling for multi-contract storage. |
-
----
+| Condition | Rejection code |
+|---|---|
+| Amount missing / not a plain decimal | `AMOUNT_REQUIRED` / `INVALID_AMOUNT_FORMAT` |
+| Amount exactly zero | `AMOUNT_ZERO` |
+| Amount negative | `AMOUNT_NEGATIVE` |
+| Non-zero amount below 1 stroop | `AMOUNT_UNDERFLOW` |
+| Amount above the int64 stroop bound | `AMOUNT_OVERFLOW` |
+| More decimal places than the asset supports | `DECIMAL_PRECISION_EXCEEDED` |
 
 ## 4. Off-Chain Parity Guarantee
 
 Off-chain services (`stellarConfig.js`, `stellarAmount.js`, and Horizon ingestion) must enforce the exact same criteria as on-chain contracts:
 1. `isAcceptedAsset(code, type, issuer)` enforces code, type, and issuer match.
-2. `toStroops(amount)` converts string/number amounts to exact BigInt integer stroops using round-half-up for sub-stroop precision.
+2. Amount conversion, rounding and serialization follow [`amount-precision.md`](./amount-precision.md); `stellarAmount.js` is the canonical off-chain implementation.
 3. `validateContractAssetAndAmount` acts as the authoritative gatekeeper before state mutation.
